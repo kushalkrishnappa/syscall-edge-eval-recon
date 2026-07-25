@@ -2045,12 +2045,7 @@ name = "syscall-anomaly"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
-    { name = "ipykernel" },
-    { name = "jupyter" },
-    { name = "matplotlib" },
-    { name = "nbconvert" },
     { name = "numpy" },
-    { name = "pandas" },
     { name = "scikit-learn" },
     { name = "scipy" },
 ]
@@ -2059,20 +2054,27 @@ dependencies = [
 dev = [
     { name = "pytest" },
 ]
+notebooks = [
+    { name = "ipykernel" },
+    { name = "jupyter" },
+    { name = "matplotlib" },
+    { name = "nbconvert" },
+    { name = "pandas" },
+]
 
 [package.metadata]
 requires-dist = [
-    { name = "ipykernel", specifier = ">=7.3.0" },
-    { name = "jupyter", specifier = ">=1.1.1" },
-    { name = "matplotlib", specifier = ">=3.11.1" },
-    { name = "nbconvert", specifier = ">=7.17.1" },
+    { name = "ipykernel", marker = "extra == 'notebooks'", specifier = ">=7.3.0" },
+    { name = "jupyter", marker = "extra == 'notebooks'", specifier = ">=1.1.1" },
+    { name = "matplotlib", marker = "extra == 'notebooks'", specifier = ">=3.11.1" },
+    { name = "nbconvert", marker = "extra == 'notebooks'", specifier = ">=7.17.1" },
     { name = "numpy" },
-    { name = "pandas", specifier = ">=3.0.5" },
+    { name = "pandas", marker = "extra == 'notebooks'", specifier = ">=3.0.5" },
     { name = "pytest", marker = "extra == 'dev'" },
     { name = "scikit-learn" },
     { name = "scipy" },
 ]
-provides-extras = ["dev"]
+provides-extras = ["notebooks", "dev"]
 
 [[package]]
 name = "terminado"
