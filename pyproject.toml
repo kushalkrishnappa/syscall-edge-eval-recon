@@ -20,6 +20,9 @@ notebooks = [
 dev = [
     "pytest",
 ]
+deep = [
+    "torch>=2.13.0",
+]
 
 [tool.setuptools.packages.find]
 include = ["ml*"]
