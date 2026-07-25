@@ -1,5 +1,7 @@
 """Tests for ml.data.ngrams: sliding-window n-gram tokenization of syscall traces."""
 
+import pytest
+
 from ml.data.ngrams import trace_to_document, trace_to_ngrams
 
 
@@ -48,3 +50,23 @@ def test_trace_to_document_joins_ngrams_with_space():
 
 def test_trace_to_document_empty_when_trace_too_short():
     assert trace_to_document([1, 2], 3) == ""
+
+
+def test_trace_to_ngrams_n_zero_raises():
+    with pytest.raises(ValueError):
+        trace_to_ngrams([1, 2, 3], 0)
+
+
+def test_trace_to_ngrams_negative_n_raises():
+    with pytest.raises(ValueError):
+        trace_to_ngrams([1, 2, 3], -2)
+
+
+def test_trace_to_document_n_zero_raises():
+    with pytest.raises(ValueError):
+        trace_to_document([1, 2, 3], 0)
+
+
+def test_trace_to_document_negative_n_raises():
+    with pytest.raises(ValueError):
+        trace_to_document([1, 2, 3], -1)

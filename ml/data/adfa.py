@@ -13,6 +13,15 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from typing import TypedDict
+
+
+class TraceMeta(TypedDict):
+    """Metadata for a single loaded trace, parallel to its int-list."""
+
+    filename: str
+    family: str | None
+
 
 _SPLIT_DIRS = {
     "train": "Training_Data_Master",
@@ -39,7 +48,7 @@ def parse_attack_family(dirname: str) -> str:
 
 
 def _parse_trace_file(path: Path) -> list[int]:
-    tokens = path.read_text().split()
+    tokens = path.read_text(encoding="utf-8").split()
     try:
         return [int(tok) for tok in tokens]
     except ValueError as exc:
@@ -51,7 +60,7 @@ def _parse_trace_file(path: Path) -> list[int]:
 
 def load_split(
     root: str | Path, split: str, min_length: int = 6
-) -> tuple[list[list[int]], list[dict]]:
+) -> tuple[list[list[int]], list[TraceMeta]]:
     """Load one ADFA-LD split.
 
     Args:
@@ -78,13 +87,13 @@ def load_split(
         raise FileNotFoundError(f"Split directory not found: {split_dir}")
 
     traces: list[list[int]] = []
-    metadata: list[dict] = []
+    metadata: list[TraceMeta] = []
 
     if split == "attack":
         attack_dirs = sorted(p for p in split_dir.iterdir() if p.is_dir())
         for attack_dir in attack_dirs:
             family = parse_attack_family(attack_dir.name)
-            for trace_file in sorted(attack_dir.glob("*")):
+            for trace_file in sorted(attack_dir.glob("*.txt")):
                 if not trace_file.is_file():
                     continue
                 trace = _parse_trace_file(trace_file)
@@ -93,7 +102,7 @@ def load_split(
                 traces.append(trace)
                 metadata.append({"filename": trace_file.name, "family": family})
     else:
-        for trace_file in sorted(split_dir.glob("*")):
+        for trace_file in sorted(split_dir.glob("*.txt")):
             if not trace_file.is_file():
                 continue
             trace = _parse_trace_file(trace_file)

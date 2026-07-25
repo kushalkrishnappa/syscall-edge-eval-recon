@@ -135,8 +135,16 @@ def main() -> int:
         print(f"Downloading ADFA-LD from {DATASET_URL} ...")
         try:
             _download_and_extract(TARGET_DIR)
-        except (urllib.error.URLError, TimeoutError, OSError) as exc:
-            print(f"Network error while downloading ADFA-LD: {exc}", file=sys.stderr)
+        except (
+            urllib.error.URLError,
+            TimeoutError,
+            OSError,
+            zipfile.BadZipFile,
+            RuntimeError,
+        ) as exc:
+            print(
+                f"Failed to download or extract ADFA-LD: {exc}", file=sys.stderr
+            )
             print(_manual_instructions(), file=sys.stderr)
             return 1
 
