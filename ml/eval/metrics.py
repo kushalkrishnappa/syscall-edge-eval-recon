@@ -29,10 +29,22 @@ def threshold_at_fpr(cal_normal_scores, target_fpr: float) -> float:
     approximates `target_fpr`.
 
     Uses the `(1 - target_fpr)` empirical quantile of the calibration-normal
-    score distribution, so about a `target_fpr` fraction of normal scores lie
-    strictly above it.
+    score distribution (via `np.quantile(..., method="linear")`, the default),
+    so about a `target_fpr` fraction of normal scores lie strictly above it.
+
+    Note: because of the strictly-above convention, `target_fpr` near `1.0`
+    cannot actually reach FPR 1.0 -- at `target_fpr == 1.0` the threshold is
+    the minimum score, and scores equal to it are not counted as exceedances.
+
+    Raises:
+        ValueError: if `cal_normal_scores` is empty (no quantile is defined).
     """
-    return float(np.quantile(np.asarray(cal_normal_scores), 1.0 - target_fpr))
+    scores = np.asarray(cal_normal_scores)
+    if scores.size == 0:
+        raise ValueError(
+            "cal_normal_scores must be non-empty to compute a threshold quantile"
+        )
+    return float(np.quantile(scores, 1.0 - target_fpr))
 
 
 def fpr_at_threshold(normal_scores, threshold: float) -> float:
@@ -74,6 +86,8 @@ def per_group_recall(anomaly_scores, groups, threshold: float) -> dict[str, floa
 
     Returns:
         dict mapping each distinct group label -> recall within that group.
+        Key order is deterministic: groups appear in first-seen order of
+        `groups` (the insertion order preserved by `dict.fromkeys`).
     """
     scores = np.asarray(anomaly_scores)
     groups = np.asarray(groups, dtype=object)

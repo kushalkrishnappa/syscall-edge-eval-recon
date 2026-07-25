@@ -65,7 +65,13 @@ class NgramTfidf:
 
     @property
     def vocabulary_(self) -> dict[str, int]:
-        return self._vectorizer.vocabulary_
+        # Cast values to plain ``int``: sklearn stores column indices as
+        # ``numpy.int64``, which ``json.dumps`` cannot serialize. A later
+        # step exports this mapping to JSON.
+        return {
+            token: int(idx)
+            for token, idx in self._vectorizer.vocabulary_.items()
+        }
 
     @property
     def idf_(self) -> np.ndarray:

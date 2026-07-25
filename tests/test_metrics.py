@@ -7,6 +7,7 @@ Convention throughout: higher score = more anomalous; label 1 = anomaly,
 import math
 
 import numpy as np
+import pytest
 
 from ml.eval.metrics import (
     fpr_at_threshold,
@@ -57,6 +58,29 @@ def test_threshold_at_fpr_zero_targets_max():
     thr = threshold_at_fpr(cal, target_fpr=0.0)
     assert thr == 9.0
     assert fpr_at_threshold(cal, thr) == 0.0
+
+
+def test_threshold_at_fpr_boundary_zero_gives_max_and_zero_fpr():
+    # Boundary corner: target_fpr == 0.0 -> threshold is the max score, and
+    # nothing is strictly above it, so the measured FPR is exactly 0.0.
+    cal = np.array([2.0, 5.0, 5.0, 7.0])
+    thr = threshold_at_fpr(cal, target_fpr=0.0)
+    assert thr == 7.0
+    assert fpr_at_threshold(cal, thr) == 0.0
+
+    # Documented corner: target_fpr == 1.0 picks the minimum score, but the
+    # strictly-above convention means scores equal to it are NOT counted, so
+    # the measured FPR cannot reach 1.0 here.
+    thr_one = threshold_at_fpr(cal, target_fpr=1.0)
+    assert thr_one == 2.0
+    assert fpr_at_threshold(cal, thr_one) < 1.0
+
+
+def test_threshold_at_fpr_empty_raises_valueerror():
+    # Empty calibration scores have no quantile: expect a clear ValueError
+    # rather than an opaque IndexError from numpy.
+    with pytest.raises(ValueError):
+        threshold_at_fpr(np.array([]), target_fpr=0.05)
 
 
 # --- fpr_at_threshold / recall_at_threshold --------------------------------
@@ -110,3 +134,13 @@ def test_per_group_recall_small_labeled_set():
     assert set(result) == {"a", "b"}
     assert result["a"] == 0.0  # neither a-score (1,2) exceeds 2.5
     assert result["b"] == 1.0  # all b-scores (3,4,5) exceed 2.5
+
+
+def test_per_group_recall_key_order_is_first_seen():
+    # Deterministic, documented order: groups appear in first-seen order of
+    # the input, regardless of alphabetical ordering.
+    scores = np.array([1.0, 2.0, 3.0, 4.0])
+    groups = ["z", "a", "z", "a"]  # first-seen: z, then a
+    result = per_group_recall(scores, groups, threshold=0.0)
+
+    assert list(result) == ["z", "a"]

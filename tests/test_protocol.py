@@ -146,6 +146,23 @@ def test_run_edge_eval_multiple_target_fprs_one_row_each():
     assert [r["target_fpr"] for r in rows] == [0.05, 0.1]
 
 
+def test_run_edge_eval_rejects_mismatched_attack_lengths():
+    train, validation, attack, families = _load_fixture()
+
+    with pytest.raises(ValueError):
+        run_edge_eval(
+            train,
+            validation,
+            attack,
+            families[:-1],  # one fewer family than attack traces
+            n=3,
+            max_features=50,
+            detector_factory=DETECTOR_FACTORIES["isolation_forest"],
+            target_fprs=[0.05],
+            seed=0,
+        )
+
+
 def _deep_equal(a, b) -> bool:
     if isinstance(a, dict):
         return set(a) == set(b) and all(_deep_equal(a[k], b[k]) for k in a)

@@ -18,9 +18,15 @@ Pipeline per run:
 
 from __future__ import annotations
 
-from typing import Callable, Protocol
+from typing import TYPE_CHECKING, Callable, Protocol, Union
 
 import numpy as np
+
+if TYPE_CHECKING:
+    from scipy.sparse import csr_matrix
+
+# Feature matrices are either dense arrays or sparse TF-IDF matrices.
+FeatureMatrix = Union[np.ndarray, "csr_matrix"]
 
 from ml.eval.metrics import (
     fpr_at_threshold,
@@ -37,9 +43,9 @@ from ml.features.tfidf import NgramTfidf
 class Detector(Protocol):
     """Minimal duck-typed interface shared by the detector wrappers."""
 
-    def fit(self, X) -> "Detector": ...
+    def fit(self, X: FeatureMatrix) -> "Detector": ...
 
-    def anomaly_score(self, X) -> np.ndarray: ...
+    def anomaly_score(self, X: FeatureMatrix) -> np.ndarray: ...
 
 
 def zero_day_split(
@@ -91,6 +97,12 @@ def run_edge_eval(
         target_fpr, roc_auc, pr_auc, measured_fpr, recall,
         log_recall_over_fpr, per_family_recall.
     """
+    if len(attack_traces) != len(attack_families):
+        raise ValueError(
+            "attack_traces and attack_families must be parallel: got "
+            f"{len(attack_traces)} traces vs {len(attack_families)} families"
+        )
+
     # 1. Fit featurizer + detector on the normal training data only.
     featurizer = NgramTfidf(n=n, max_features=max_features)
     X_train = featurizer.fit_transform(train_normal)
