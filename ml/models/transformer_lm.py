@@ -109,6 +109,17 @@ class SyscallTransformerLM(nn.Module):
         super().__init__()
         self.vocab_size = vocab_size
         self.max_len = max_len
+        # Constructor arguments, kept so the model can be reconstructed on load
+        # (see ml.models.persistence). Additive: does not affect forward/train.
+        self.hparams = dict(
+            vocab_size=vocab_size,
+            d_model=d_model,
+            nhead=nhead,
+            num_layers=num_layers,
+            dim_feedforward=dim_feedforward,
+            dropout=dropout,
+            max_len=max_len,
+        )
         self.token_embedding = nn.Embedding(vocab_size, d_model, padding_idx=PAD)
         self.position_embedding = nn.Embedding(max_len, d_model)
         self.dropout = nn.Dropout(dropout)

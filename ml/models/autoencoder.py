@@ -70,6 +70,15 @@ class SyscallLSTMAutoencoder(nn.Module):
     ) -> None:
         super().__init__()
         self.vocab_size = vocab_size
+        # Constructor arguments, kept so the model can be reconstructed on load
+        # (see ml.models.persistence). Additive: does not affect forward/train.
+        self.hparams = dict(
+            vocab_size=vocab_size,
+            d_model=d_model,
+            hidden_size=hidden_size,
+            num_layers=num_layers,
+            dropout=dropout,
+        )
         self.embedding = nn.Embedding(vocab_size, d_model, padding_idx=PAD)
         self.dropout = nn.Dropout(dropout)
         # LSTM's own inter-layer dropout is only valid for num_layers > 1;
