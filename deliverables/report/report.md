@@ -11,7 +11,7 @@ header-includes:
 
 \begin{titlepage}
 \centering
-\vspace*{3.2cm}
+\vspace*{2.6cm}
 
 {\LARGE \textbf{Behavioural Zero-Day Intrusion Detection from System-Call Sequences}\par}
 
@@ -92,13 +92,13 @@ The edge tier runs an Isolation Forest (200 trees, seeded) and an RBF One-Class 
 
 The zero-day protocol is the heart of the evaluation and is drawn in Figure 2. We fit the featurizer and the detector on the normal training split. We then split the normal validation split into two halves with a seeded shuffle: one half calibrates a decision threshold to hit a target false-positive rate, the other half is held out as the normal test set. Testing scores that held-out normal half against all 746 attacks, which the model has never seen. Ranking metrics are computed over this test-normal (label 0) versus attack (label 1) pool, and operating-point metrics come from thresholding the same scores. Because the attacks are unseen until test time, this measures generalisation to novel behaviour rather than memorisation of known attacks.
 
-![The machine-learning methodology pipeline and the zero-day evaluation split. The edge path and the backend path both fit on normal traffic only; attacks stay unseen until the test stage.](figures/fig_pipeline.png){width=78%}
+![The machine-learning methodology pipeline and the zero-day evaluation split. The edge path and the backend path both fit on normal traffic only; attacks stay unseen until the test stage.](figures/fig_pipeline.png){width=72%}
 
 ## The two-tier cascade
 
 The two tiers are designed to be composed, not chosen between. The deployment end goal, sketched in Figure 3, is a two-tier eBPF runtime: a lightweight always-on edge scorer on the host and a heavier backend confirmer behind it. The edge gate is deliberately recall-biased, an OC-SVM at n=5 run at a permissive 20% false-positive rate, so on a live host it flags generously and cheaply. The backend confirmer is deliberately precision-biased, the Transformer LM run at a strict 1% false-positive rate. A trace raises an alert only when both tiers fire, an AND rule that forwards only the traffic the gate finds suspicious to the expensive model. This diagram is a design sketch for context; no measured number in this report depends on it. To make the compute contrast concrete we also measured per-trace scoring cost: the edge scorer takes about 367.74 microseconds per trace against 3.53 milliseconds for the backend, so the backend is close to ten times heavier and worth gating.
 
-![The two-tier eBPF deployment architecture, presented as the intended end goal rather than a shipped system. A cheap edge scorer gates traffic to a heavy backend confirmer.](figures/fig_architecture.png){width=84%}
+![The two-tier eBPF deployment architecture, presented as the intended end goal rather than a shipped system. A cheap edge scorer gates traffic to a heavy backend confirmer.](figures/fig_architecture.png){width=78%}
 
 # Results
 
@@ -152,7 +152,7 @@ Table 2 breaks the Transformer LM's recall down by attack family at its 1% false
 
 Table 2: Transformer LM per-family recall at a 1% false-positive threshold.
 
-![Per-family recall for the edge One-Class SVM. The Hydra families are the most detectable and Web_Shell the least, matching the backend pattern.](figures/fig_edge_per_family_recall.png){width=52%}
+![Per-family recall for the edge One-Class SVM. The Hydra families are the most detectable and Web_Shell the least, matching the backend pattern.](figures/fig_edge_per_family_recall.png){width=48%}
 
 ## Operating-point metrics
 
@@ -188,7 +188,7 @@ Table 4 and Figure 8 report the cascade against each tier used alone. The story 
 
 Table 4: Two-tier cascade against each tier alone. Backend load is the fraction of traffic the heavy model has to score.
 
-![Two-tier cascade trade-off. The cascade roughly halves the false-positive rate and sends only a fifth of traffic to the heavy model, at a recall cost.](figures/fig_twotier_tradeoff.png){width=54%}
+![Two-tier cascade trade-off. The cascade roughly halves the false-positive rate and sends only a fifth of traffic to the heavy model, at a recall cost.](figures/fig_twotier_tradeoff.png){width=50%}
 
 ## Example outputs
 
@@ -216,9 +216,9 @@ The main lesson we take away is that on this problem the representation and the 
 
 ## Individual Contributions
 
-**Kushal Krishnappa** led the problem framing and the zero-day evaluation design. He built the ADFA-LD data layer and the n-gram plus TF-IDF feature pipeline, implemented the edge-tier detectors (Isolation Forest and One-Class SVM) and the n sweep, and wrote the evaluation protocol, the metrics and the operating-point analysis, including the two-tier cascade experiment. He wrote the Methodology and Results sections.
+**Kushal Krishnappa** led the problem framing and the zero-day evaluation design. He built the ADFA-LD data layer, the n-gram plus TF-IDF feature pipeline and the edge-tier detectors (Isolation Forest and One-Class SVM) together with the n sweep. He also wrote the evaluation protocol, the metrics and the operating-point analysis, ran the two-tier cascade experiment and drafted the Methodology and Results sections.
 
-**Deepak Ramesh** built the deep backend models, the compact causal Transformer language model and the LSTM autoencoder, and their training, and ran the head-to-head backend comparison. He led the literature review and the Background, wrote the Discussion and limitations, and produced the figures, the consolidated notebook narrative and the presentation slides.
+**Deepak Ramesh** built and trained the two deep backend models, the compact causal Transformer language model and the LSTM autoencoder, and ran the head-to-head backend comparison. He led the literature review and the Background, wrote the Discussion and limitations and produced the figures, the consolidated notebook narrative and the presentation slides.
 
 # References
 
