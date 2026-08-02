@@ -5,3 +5,13 @@ __pycache__/
 /data/
 artifacts/
 /docs/superpowers/
+
+# Deliverables: standalone project build artifacts + fetched data + provided reference inputs
+/deliverables/data/
+/deliverables/**/.ipynb_checkpoints/
+/deliverables/submission/
+/deliverables/*.zip
+/deliverables/Final Project Details_revised-1.pdf
+/deliverables/REFERENCE_CS5100_Final_Project_Report.pdf
+/deliverables/REFERENCE_GTSRB_Traffic_Sign_Recognition.ipynb
+/deliverables/rubric.png
